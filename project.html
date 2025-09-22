@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Your Therapist</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+            transition: transform 0.3s ease-in-out;
+        }
+
+        /* The class to mirror the entire body */
+        body.mirrored {
+            transform: scaleX(-1);
+        }
+
+        /* Animation for the SVG */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Animation for the button */
+        @keyframes btn-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .animate-btn-pulse {
+            animation: btn-pulse 1.5s ease-in-out infinite;
+        }
+
+        /* Custom message box */
+        .message-box {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #ef4444; /* red-500 */
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 9999px; /* rounded-full */
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease-in-out;
+        }
+        .message-box.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <div id="quiz-container" class="bg-white p-8 rounded-2xl shadow-xl max-w-2xl w-full">
+        <!-- Flip button at the top -->
+        <div class="flex justify-end mb-4">
+            <button id="flip-btn" class="bg-gray-200 text-gray-800 font-semibold py-2 px-4 rounded-full hover:bg-gray-300 transition duration-300">
+                Flip Layout
+            </button>
+        </div>
+        <!-- Login Section -->
+        <div id="login-section" class="space-y-6">
+            <!-- Cute cartoon SVG -->
+            <div class="flex justify-center mb-6">
+                <svg class="float-animation w-64 h-auto" viewBox="0 0 200 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="15" y="105" width="170" height="40" rx="20" fill="#dbeafe"/>
+                    <path d="M100 105C127.614 105 150 82.6142 150 55C150 27.3858 127.614 5 100 5C72.3858 5 50 27.3858 50 55C50 82.6142 72.3858 105 100 105Z" fill="#a78bfa"/>
+                    <circle cx="85" cy="50" r="5" fill="#ffffff"/>
+                    <circle cx="115" cy="50" r="5" fill="#ffffff"/>
+                    <path d="M90 70 C95 75 105 75 110 70" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M100 105C113.807 105 125 93.8071 125 80L125 75H75L75 80C75 93.8071 86.1929 105 100 105Z" fill="#818cf8"/>
+                    <path d="M100 105 L100 150" stroke="#818cf8" stroke-width="5" stroke-linecap="round"/>
+                    <rect x="55" y="115" width="20" height="30" rx="10" fill="#fce7f3"/>
+                    <rect x="125" y="115" width="20" height="30" rx="10" fill="#fce7f3"/>
+                </svg>
+            </div>
+            <h1 class="text-3xl font-bold text-center mb-6 text-gray-800">Welcome</h1>
+            <p class="text-center text-gray-600 mb-8">Please enter your details to get started.</p>
+            <div class="mb-4">
+                <label for="name-input" class="block text-gray-700 font-bold mb-2">Your Name</label>
+                <input type="text" id="name-input" class="shadow appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Enter your name">
+            </div>
+            <div class="mb-4">
+                <label for="years-input" class="block text-gray-700 font-bold mb-2">How long you've been experiencing this</label>
+                <div class="flex space-x-2">
+                    <input type="number" id="time-value-input" class="shadow appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="e.g., 2" min="0">
+                    <select id="time-unit-select" class="shadow appearance-none border rounded-lg py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="years">Years</option>
+                        <option value="months">Months</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mb-4">
+                <label for="phone-input" class="block text-gray-700 font-bold mb-2">Mobile Number</label>
+                <input type="tel" id="phone-input" class="shadow appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="e.g., 9876543210">
+            </div>
+            <div class="mt-8 flex justify-center">
+                <button id="start-btn" class="bg-indigo-600 text-white font-semibold py-3 px-8 rounded-full shadow-lg hover:bg-indigo-700 transition duration-300 transform hover:scale-105 animate-btn-pulse">
+                    Start Quiz
+                </button>
+            </div>
+        </div>
+
+        <!-- Quiz Questions Section (hidden initially) -->
+        <div id="questions-section" class="space-y-6 hidden">
+            <h1 class="text-3xl font-bold text-center mb-6 text-gray-800">Find a Therapist That's Right for You</h1>
+            <p class="text-center text-gray-600 mb-8">Answer a few questions to get a personalized recommendation.</p>
+            <!-- Questions will be dynamically injected here by JavaScript -->
+        </div>
+
+        <!-- Submit Button (hidden initially) -->
+        <div class="mt-8 flex justify-center">
+            <button id="submit-btn" class="hidden bg-indigo-600 text-white font-semibold py-3 px-8 rounded-full shadow-lg hover:bg-indigo-700 transition duration-300 transform hover:scale-105">
+                Find My Therapist
+            </button>
+        </div>
+
+        <!-- Result Section (hidden initially) -->
+        <div id="result-section" class="mt-12 hidden">
+            <h2 class="text-2xl font-bold text-center mb-4 text-gray-800">Your Recommended Therapist:</h2>
+            <div id="therapist-card" class="bg-indigo-50 p-6 rounded-2xl shadow-inner text-center">
+                <img id="therapist-image" class="w-32 h-32 mx-auto mb-4 rounded-full border-4 border-indigo-200 object-cover" src="" alt="Therapist Image">
+                <h3 id="therapist-name" class="text-xl font-bold text-indigo-800"></h3>
+                <p id="therapist-description" class="mt-2 text-gray-700"></p>
+                <div class="mt-4 text-left">
+                    <h4 class="font-semibold text-gray-800">Client Reviews:</h4>
+                    <ul id="therapist-reviews" class="list-disc list-inside mt-2 text-gray-600 space-y-2">
+                        <!-- Reviews will be injected here -->
+                    </ul>
+                </div>
+                <button id="book-btn" class="mt-6 bg-indigo-600 text-white font-semibold py-2 px-6 rounded-full hover:bg-indigo-700 transition duration-300">
+                    Book Now
+                </button>
+                <button id="reset-btn-results" class="mt-6 bg-gray-200 text-gray-800 font-semibold py-2 px-6 rounded-full hover:bg-gray-300 transition duration-300">
+                    Start Over
+                </button>
+            </div>
+        </div>
+
+        <!-- Booking Section (hidden initially) -->
+        <div id="booking-section" class="mt-12 hidden">
+            <h2 class="text-2xl font-bold text-center mb-4 text-gray-800">Book Your Appointment</h2>
+            <div class="bg-white p-6 rounded-2xl shadow-xl">
+                <p class="text-center text-gray-600 mb-4">Please select a date and time for your session with <span id="booking-therapist-name" class="font-bold text-indigo-700"></span>.</p>
+                <div class="space-y-4">
+                    <div>
+                        <label for="date-select" class="block text-gray-700 font-bold mb-2">Select a Date</label>
+                        <select id="date-select" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-indigo-500"></select>
+                    </div>
+                    <div>
+                        <label for="time-select" class="block text-gray-700 font-bold mb-2">Select a Time</label>
+                        <select id="time-select" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-indigo-500">
+                            <option value="9:00 AM">9:00 AM</option>
+                            <option value="10:30 AM">10:30 AM</option>
+                            <option value="1:00 PM">1:00 PM</option>
+                            <option value="3:00 PM">3:00 PM</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mt-6 flex justify-center space-x-4">
+                    <button id="confirm-booking-btn" class="bg-indigo-600 text-white font-semibold py-3 px-8 rounded-full shadow-lg hover:bg-indigo-700 transition duration-300 transform hover:scale-105">
+                        Confirm Booking
+                    </button>
+                    <button id="back-to-results-btn" class="bg-gray-200 text-gray-800 font-semibold py-3 px-8 rounded-full hover:bg-gray-300 transition duration-300">
+                        Back
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Confirmation Section (hidden initially) -->
+        <div id="confirmation-section" class="mt-12 hidden">
+            <h2 class="text-2xl font-bold text-center mb-4 text-gray-800">Booking Confirmed!</h2>
+            <div class="bg-green-50 p-6 rounded-2xl shadow-inner text-center">
+                <p class="text-lg text-green-800 font-semibold mb-4">Your appointment has been successfully booked.</p>
+                <p class="text-gray-700 mb-4">You will receive a confirmation email shortly.</p>
+                <button id="reset-btn-confirmation" class="mt-6 bg-gray-200 text-gray-800 font-semibold py-2 px-6 rounded-full hover:bg-gray-300 transition duration-300">
+                    Start Over
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom message box for alerts -->
+    <div id="message-box" class="message-box"></div>
+
+    <script>
+        // --- DOM Elements ---
+        const quizContainer = document.getElementById('quiz-container');
+        const loginSection = document.getElementById('login-section');
+        const questionsSection = document.getElementById('questions-section');
+        const resultSection = document.getElementById('result-section');
+        const bookingSection = document.getElementById('booking-section');
+        const confirmationSection = document.getElementById('confirmation-section');
+
+        const nameInput = document.getElementById('name-input');
+        const timeValueInput = document.getElementById('time-value-input');
+        const timeUnitSelect = document.getElementById('time-unit-select');
+        const phoneInput = document.getElementById('phone-input');
+        const messageBox = document.getElementById('message-box');
+
+        const startBtn = document.getElementById('start-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const flipBtn = document.getElementById('flip-btn');
+        const bookBtn = document.getElementById('book-btn');
+        const backToResultsBtn = document.getElementById('back-to-results-btn');
+        const confirmBookingBtn = document.getElementById('confirm-booking-btn');
+        const resetBtnResults = document.getElementById('reset-btn-results');
+        const resetBtnConfirmation = document.getElementById('reset-btn-confirmation');
+
+        const therapistNameEl = document.getElementById('therapist-name');
+        const therapistDescriptionEl = document.getElementById('therapist-description');
+        const therapistImageEl = document.getElementById('therapist-image');
+        const therapistReviewsList = document.getElementById('therapist-reviews');
+        const bookingTherapistNameEl = document.getElementById('booking-therapist-name');
+        const dateSelect = document.getElementById('date-select');
+
+        let recommendedTherapist = null;
+
+        // --- Data ---
+        const questions = [
+            {
+                id: 'q1',
+                text: 'How often do you feel overwhelmed by your emotions?',
+                options: [
+                    { value: 'dbt', label: 'Very often; it affects my daily life.' },
+                    { value: 'cbt', label: 'Sometimes, but I can usually manage.' },
+                    { value: 'anxiety', label: 'Rarely, but I do feel stressed.' },
+                    { value: 'person-centered', label: 'Not often; I feel in control.' },
+                ]
+            },
+            {
+                id: 'q2',
+                text: 'What do you hope to change most about yourself?',
+                options: [
+                    { value: 'cbt', label: 'My negative thought patterns.' },
+                    { value: 'person-centered', label: 'My self-worth and confidence.' },
+                    { value: 'dbt', label: 'My intense emotional reactions.' },
+                    { value: 'anxiety', label: 'My constant worry and stress.' },
+                ]
+            },
+            {
+                id: 'q3',
+                text: 'How do you typically react during a conflict?',
+                options: [
+                    { value: 'dbt', label: 'I get very angry or upset.' },
+                    { value: 'anxiety', label: 'I avoid the conflict altogether.' },
+                    { value: 'cbt', label: 'I try to logically talk through it.' },
+                    { value: 'person-centered', label: 'I listen to the other person and try to understand them.' },
+                ]
+            },
+            {
+                id: 'q4',
+                text: 'Which statement best describes your feelings?',
+                options: [
+                    { value: 'anxiety', label: 'I am often worried about future events.' },
+                    { value: 'person-centered', label: 'I feel disconnected from my true self.' },
+                    { value: 'dbt', label: 'I experience extreme mood swings.' },
+                    { value: 'cbt', label: 'I get stuck in cycles of overthinking.' },
+                ]
+            },
+            {
+                id: 'q5',
+                text: 'How would you describe your communication style?',
+                options: [
+                    { value: 'cbt', label: 'Direct and to the point.' },
+                    { value: 'dbt', label: 'Sometimes aggressive, sometimes passive.' },
+                    { value: 'person-centered', label: 'Open and honest.' },
+                    { value: 'anxiety', label: 'I often struggle to express myself.' },
+                ]
+            },
+            {
+                id: 'q6',
+                text: 'What kind of support do you prefer?',
+                options: [
+                    { value: 'cbt', label: 'A practical, goal-oriented approach.' },
+                    { value: 'person-centered', label: 'A supportive, empathetic listening ear.' },
+                    { value: 'dbt', label: 'Learning specific skills to cope with emotions.' },
+                    { value: 'anxiety', label: 'Help understanding and managing my fears.' },
+                ]
+            },
+            {
+                id: 'q7',
+                text: 'How do you handle impulsive urges?',
+                options: [
+                    { value: 'dbt', label: 'I often act on them, even if I regret it later.' },
+                    { value: 'cbt', label: 'I can usually stop and think first.' },
+                    { value: 'anxiety', label: 'I tend to avoid situations that trigger them.' },
+                    { value: 'person-centered', label: 'I understand my urges and can control them.' },
+                ]
+            },
+            {
+                id: 'q8',
+                text: 'How do you typically handle stress?',
+                options: [
+                    { value: 'mbct', label: 'I try to practice mindfulness and focus on the present moment.' },
+                    { value: 'sfbt', label: 'I try to brainstorm solutions and focus on moving forward.' },
+                    { value: 'anxiety', label: 'I get very worried about the future and what might happen.' },
+                    { value: 'cbt', label: 'I try to identify the negative thoughts causing the stress.' },
+                ]
+            },
+            {
+                id: 'q9',
+                text: 'What is your primary goal for therapy?',
+                options: [
+                    { value: 'sfbt', label: 'To set clear, achievable goals and find quick solutions.' },
+                    { value: 'mbct', label: 'To reduce rumination and negative thinking through awareness.' },
+                    { value: 'person-centered', label: 'To explore my authentic self and grow personally.' },
+                    { value: 'dbt', label: 'To learn skills for managing emotional crises.' },
+                ]
+            }
+        ];
+
+        const therapists = {
+            'cbt': [
+                {
+                    name: 'Dr. Anya Sharma',
+                    description: 'A Cognitive Behavioral Therapist (CBT) who helps you identify and challenge negative thought patterns. Her approach is structured and focused on practical, actionable strategies to improve your coping skills.',
+                    image: 'https://images.unsplash.com/photo-1579624536762-b91aa7957973?q=80&w=1587&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+                    reviews: [
+                        "Dr. Sharma helped me completely change my perspective. Her methods are incredibly effective.",
+                        "I feel so much more in control of my thoughts after just a few sessions. Highly recommend her practical approach."
+                    ]
+                },
+                {
+                    name: 'Dr. Ben Carter',
+                    description: 'A compassionate CBT therapist with a focus on long-term behavioral change. He specializes in helping clients overcome social anxiety and build self-confidence.',
+                    image: 'https://images.unsplash.com/photo-1522529599102-193c02fd487f?q=80&w=1770&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+                    reviews: [
+                        "Ben is a great listener. I felt at ease from the first minute and his guidance has been invaluable.",
+                        "He gave me tools I can use in real life to manage my anxiety. It's been life-changing."
+                    ]
+                }
+            ],
+            'dbt': [
+                {
+                    name: 'Leo Chen, MFT',
+                    description: 'A Dialectical Behavior Therapist (DBT) specializing in emotional regulation and interpersonal effectiveness. Leo helps clients manage intense emotions and build healthier relationships through skill-based training.',
+                    image: 'https://images.unsplash.com/photo-1531746020795-814328e14620?q=80&w=1587&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB4eHB0by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+                    reviews: [
+                        "Leo's DBT sessions have been so helpful for me. I've learned to handle emotional outbursts without feeling guilty.",
+                        "I've made huge progress on my relationships thanks to his skills-based approach. He is incredibly knowledgeable."
+                    ]
+                },
+                {
+                    name: 'Ava Martinez',
+                    description: 'Specializes in applying DBT principles to address complex trauma and mood disorders. Ava focuses on creating a safe space for clients to practice mindfulness and distress tolerance.',
+                    image: 'https://images.unsplash.com/photo-1579389083046-418b211833d8?q=80&w=1587&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+                    reviews: [
+                        "Ava is very patient and understanding. I appreciate her calm demeanor and practical advice.",
+                        "I was skeptical about DBT, but Ava's approach made it feel very accessible and effective for me."
+                    ]
+                }
+            ],
+            'person-centered': [
+                {
+                    name: 'Sophia Rodriguez',
+                    description: 'A Person-Centered Therapist who provides a warm and non-judgmental space for you to explore your feelings and find your own path to growth. Her focus is on unconditional positive regard and empathy.',
+                    image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=1588&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+                    reviews: [
+                        "Sophia truly listens without judgment. I've felt more understood than ever before.",
+                        "She creates such a safe environment. I've been able to open up about things I never thought I would."
+                    ]
+                },
+                {
+                    name: 'Noah Williams',
+                    description: 'Known for his empathetic and supportive style, Noah helps clients reconnect with their inner selves and discover their potential for personal growth in a non-directive way.',
+                    image: 'https://images.unsplash.com/photo-1581456492315-baa581b7e42d?q=80&w=1587&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+                    reviews: [
+                        "Noah is so kind and understanding. He helped me find the answers within myself.",
+                        "I feel like I'm finally finding my voice and my own path thanks to his support."
+                    ]
+                }
+            ],
+            'anxiety': [
+                {
+                    name: 'Mark Taylor, LCSW',
+                    description: 'An expert in managing general and social anxiety. Mark uses a tailored approach to help clients understand the root of their worries, build resilience, and develop long-term strategies for peace of mind.',
+                    image: 'https://images.unsplash.com/photo-1563237190-84c1b3f7902d?q=80&w=1587&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+                    reviews: [
+                        "Mark's techniques for managing anxiety are simple yet effective. I feel much more confident now.",
+                        "I used to dread social situations, but his guidance has made me feel so much more comfortable."
+                    ]
+                },
+                {
+                    name: 'Lily Green',
+                    description: 'Specializing in helping people with panic attacks and chronic worry. Lily provides a gentle and supportive environment to learn coping mechanisms and regain a sense of safety.',
+                    image: 'https://images.unsplash.com/photo-1628103130755-6b47e24a8ed4?q=80&w=1587&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+                    reviews: [
+                        "Lily's calm presence is exactly what I needed. She helped me understand my panic attacks and how to manage them.",
+                        "I feel like I have my life back. The tools she gave me for managing my fear are priceless."
+                    ]
+                }
+            ],
+            'mbct': [
+                {
+                    name: 'Ella Peterson',
+                    description: 'A Mindfulness-Based Cognitive Therapist (MBCT) who helps you break free from cycles of negative thinking by teaching you to observe thoughts and emotions without judgment. Her practice integrates mindfulness meditation with cognitive therapy principles.',
+                    image: 'https://images.unsplash.com/photo-1508243166160-b851b4731c39?q=80&w=1612&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+                    reviews: [
+                        "Ella's guidance on mindfulness has made a huge difference in my daily life. I'm less stressed and more present.",
+                        "I was stuck in a rut of negative thoughts, but she helped me learn to simply observe them without being pulled in."
+                    ]
+                },
+                {
+                    name: 'David Lee',
+                    description: 'Combines traditional therapy with mindfulness practices to help clients cope with depression and chronic stress. He teaches practical meditation techniques to promote emotional resilience.',
+                    image: 'https://images.unsplash.com/photo-1563237190-84c1b3f7902d?q=80&w=1587&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+                    reviews: [
+                        "David helped me find a sense of peace I thought was impossible. His mindfulness exercises are so powerful.",
+                        "I appreciate how he combines therapy with meditation. It feels like a holistic approach to mental health."
+                    ]
+                }
+            ],
+            'sfbt': [
+                {
+                    name: 'Alex Johnson',
+                    description: 'A Solution-Focused Brief Therapist (SFBT) who works with you to identify clear goals and focus on your strengths to find solutions quickly. His approach is practical and forward-looking, helping you move past problems and towards your desired future.',
+                    image: 'https://images.unsplash.com/photo-1517486803893-ec1375d048d2?q=80&w=1587&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+                    reviews: [
+                        "Alex helped me clarify my goals and find a path forward. His guidance was direct and incredibly helpful.",
+                        "I felt stuck for so long, but after a few sessions, I had a clear plan. His solution-focused style is amazing."
+                    ]
+                },
+                {
+                    name: 'Maria Sanchez',
+                    description: 'Known for her collaborative style, Maria helps clients build on their existing resources to achieve rapid, positive change. Her SFBT approach is ideal for those seeking quick, measurable results.',
+                    image: 'https://images.unsplash.com/photo-1628103130755-6b47e24a8ed4?q=80&w=1587&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+                    reviews: [
+                        "Maria is a breath of fresh air. She doesn't dwell on the past and instead helped me focus on what I can do now.",
+                        "I saw progress faster than I expected. She's great at helping you find the right path forward."
+                    ]
+                }
+            ]
+        };
+
+        // --- Functions ---
+        function showSection(sectionToShow) {
+            const sections = [loginSection, questionsSection, resultSection, bookingSection, confirmationSection];
+            sections.forEach(section => section.classList.add('hidden'));
+            sectionToShow.classList.remove('hidden');
+
+            // Handle button visibility
+            submitBtn.classList.add('hidden');
+            if (sectionToShow === questionsSection) {
+                submitBtn.classList.remove('hidden');
+            }
+        }
+
+        function showMessage(text) {
+            messageBox.textContent = text;
+            messageBox.classList.add('show');
+            setTimeout(() => {
+                messageBox.classList.remove('show');
+            }, 3000);
+        }
+
+        function renderQuestions() {
+            questionsSection.innerHTML = `
+                <h1 class="text-3xl font-bold text-center mb-6 text-gray-800">Find a Therapist That's Right for You</h1>
+                <p class="text-center text-gray-600 mb-8">Answer a few questions to get a personalized recommendation.</p>
+            `;
+            questions.forEach(q => {
+                const questionHtml = `
+                    <div class="bg-gray-50 p-6 rounded-lg shadow-sm">
+                        <p class="text-lg font-medium text-gray-800 mb-4">${q.text}</p>
+                        <div class="space-y-3">
+                            ${q.options.map(option => `
+                                <label class="flex items-center space-x-3 text-gray-700">
+                                    <input type="radio" name="${q.id}" value="${option.value}" class="h-5 w-5 text-indigo-600 focus:ring-indigo-500 rounded-full cursor-pointer">
+                                    <span>${option.label}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                questionsSection.innerHTML += questionHtml;
+            });
+        }
+
+        function calculateResults() {
+            const scores = {
+                'cbt': 0, 'dbt': 0, 'person-centered': 0, 'anxiety': 0, 'mbct': 0, 'sfbt': 0
+            };
+            const allRadios = document.querySelectorAll('input[type="radio"]:checked');
+            const answeredQuestionIds = new Set();
+
+            allRadios.forEach(radio => {
+                scores[radio.value]++;
+                answeredQuestionIds.add(radio.name);
+            });
+
+            if (answeredQuestionIds.size < questions.length) {
+                showMessage("Please answer all questions before submitting.");
+                return;
+            }
+
+            let maxScore = -1;
+            let recommendedTherapyType = '';
+            for (const type in scores) {
+                if (scores[type] > maxScore) {
+                    maxScore = scores[type];
+                    recommendedTherapyType = type;
+                }
+            }
+
+            const availableTherapists = therapists[recommendedTherapyType];
+            const randomIndex = Math.floor(Math.random() * availableTherapists.length);
+            recommendedTherapist = availableTherapists[randomIndex];
+
+            // Populate result card
+            therapistNameEl.textContent = recommendedTherapist.name;
+            therapistDescriptionEl.textContent = recommendedTherapist.description;
+            therapistImageEl.src = recommendedTherapist.image;
+            therapistImageEl.alt = recommendedTherapist.name;
+            therapistReviewsList.innerHTML = '';
+            recommendedTherapist.reviews.forEach(review => {
+                const li = document.createElement('li');
+                li.textContent = review;
+                therapistReviewsList.appendChild(li);
+            });
+
+            showSection(resultSection);
+        }
+
+        function populateDateSelect() {
+            dateSelect.innerHTML = '';
+            const today = new Date();
+            const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+            for (let i = 0; i < 4; i++) {
+                const bookingDate = new Date();
+                bookingDate.setDate(today.getDate() + i + 1);
+                const dayName = daysOfWeek[bookingDate.getDay()];
+                const dateString = bookingDate.toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric'
+                });
+                const option = document.createElement('option');
+                option.value = bookingDate.toISOString().split('T')[0];
+                option.textContent = `${dayName}, ${dateString}`;
+                dateSelect.appendChild(option);
+            }
+        }
+
+        function resetApp() {
+            // Reset state
+            recommendedTherapist = null;
+            nameInput.value = '';
+            timeValueInput.value = '';
+            phoneInput.value = '';
+
+            // Reset scores (though re-calculated on submit, good practice)
+            document.querySelectorAll('input[type="radio"]').forEach(radio => radio.checked = false);
+
+            showSection(loginSection);
+        }
+
+        // --- Event Listeners ---
+        startBtn.addEventListener('click', () => {
+            if (nameInput.value.trim() === '' || timeValueInput.value.trim() === '' || phoneInput.value.trim() === '') {
+                showMessage("Please fill out all the fields to start the quiz.");
+                return;
+            }
+            renderQuestions();
+            showSection(questionsSection);
+        });
+
+        submitBtn.addEventListener('click', calculateResults);
+
+        flipBtn.addEventListener('click', () => {
+            document.body.classList.toggle('mirrored');
+        });
+
+        bookBtn.addEventListener('click', () => {
+            bookingTherapistNameEl.textContent = recommendedTherapist.name;
+            populateDateSelect();
+            showSection(bookingSection);
+        });
+
+        backToResultsBtn.addEventListener('click', () => {
+            showSection(resultSection);
+        });
+
+        confirmBookingBtn.addEventListener('click', () => {
+            showSection(confirmationSection);
+        });
+
+        resetBtnResults.addEventListener('click', resetApp);
+        resetBtnConfirmation.addEventListener('click', resetApp);
+
+    </script>
+</body>
+</html>
